@@ -21,8 +21,8 @@ const SidebarContent = ({ onNavigate }) => {
   return (
     <div className="d-flex flex-column h-100">
       <div className="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom">
-        <i className="bi bi-kanban-fill text-primary fs-4"></i>
-        <span className="fs-5 fw-bold text-dark">Workasana</span>
+        <img src="/favicon.svg" alt="WorkSphere logo" width="28" height="28" />
+        <span className="fs-5 fw-bold text-dark">WorkSphere</span>
       </div>
 
       <ul className="nav nav-pills flex-column gap-1 mb-auto">
@@ -79,9 +79,12 @@ const Sidebar = () => {
         aria-labelledby="mobileSidebarLabel"
       >
         <div className="offcanvas-header border-bottom">
-          <h5 className="offcanvas-title fw-bold" id="mobileSidebarLabel">
-            Workasana
-          </h5>
+          <div className="d-flex align-items-center gap-2">
+            <img src="/favicon.svg" alt="WorkSphere logo" width="24" height="24" />
+            <h5 className="offcanvas-title fw-bold mb-0" id="mobileSidebarLabel">
+              WorkSphere
+            </h5>
+          </div>
           <button
             type="button"
             className="btn-close"

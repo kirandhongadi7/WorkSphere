@@ -31,8 +31,8 @@ const Login = () => {
       <div className="card shadow-sm border-0 w-100" style={{ maxWidth: "420px" }}>
         <div className="card-body p-4">
           <div className="text-center mb-4">
-            <i className="bi bi-kanban-fill text-primary fs-2"></i>
-            <h3 className="fw-bold mt-2 mb-1">Workasana</h3>
+            <img src="/favicon.svg" alt="WorkSphere logo" width="40" height="40" />
+            <h3 className="fw-bold mt-2 mb-1">WorkSphere</h3>
             <p className="text-muted small mb-0">Sign in to your workspace</p>
           </div>
 

@@ -9,8 +9,8 @@ const Layout = ({ children }) => {
         {/* Mobile Top Bar */}
         <header className="d-md-none bg-white border-bottom px-3 py-2 d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center gap-2">
-            <i className="bi bi-kanban-fill text-primary fs-5"></i>
-            <span className="fw-bold">Workasana</span>
+            <img src="/favicon.svg" alt="WorkSphere logo" width="24" height="24" />
+            <span className="fw-bold">WorkSphere</span>
           </div>
           <button
             className="btn btn-outline-secondary btn-sm"
