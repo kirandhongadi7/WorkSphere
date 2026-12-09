@@ -7,14 +7,18 @@ import TaskList from "./pages/TaskList";
 import TaskForm from "./pages/TaskForm";
 import TaskDetails from "./pages/TaskDetails";
 import ProjectView from "./pages/ProjectView";
+import ProjectDetails from "./pages/ProjectDetails";
 import TeamView from "./pages/TeamView";
+import TeamDetails from "./pages/TeamDetails";
 import Reports from "./pages/Reports";
+import Settings from "./pages/Settings";
 
 function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/dashboard" element={<Navigate to="/tasks" replace />} />
 
       <Route
         path="/tasks"
@@ -57,6 +61,16 @@ function App() {
         }
       />
       <Route
+        path="/projects/:id"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <ProjectDetails />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/teams"
         element={
           <ProtectedRoute>
@@ -67,11 +81,31 @@ function App() {
         }
       />
       <Route
+        path="/teams/:id"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <TeamDetails />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/reports"
         element={
           <ProtectedRoute>
             <Layout>
               <Reports />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Settings />
             </Layout>
           </ProtectedRoute>
         }

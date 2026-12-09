@@ -26,7 +26,7 @@ const normalizeStatus = (status) => {
 // POST /tasks - Create a new task
 router.post("/", verifyToken, async (req, res) => {
   try {
-    const { name, project, team, owners, tags, timeToComplete, dueDate, status } = req.body;
+    const { name, project, team, owners, tags, timeToComplete, dueDate, priority, status } = req.body;
 
     if (!name || !project || !team || !owners || owners.length === 0 || timeToComplete === undefined) {
       return res.status(400).json({
@@ -65,6 +65,7 @@ router.post("/", verifyToken, async (req, res) => {
       tags: tags || [],
       timeToComplete: parsedDays,
       dueDate: resolvedDueDate,
+      priority: priority || "Medium",
       status: normalizeStatus(status) || "To Do",
     });
 

@@ -2,11 +2,11 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const navItems = [
-  { to: "/tasks", label: "Tasks", icon: "bi-check2-square" },
-  { to: "/tasks/new", label: "Create Task", icon: "bi-plus-circle" },
+  { to: "/tasks", label: "Dashboard", icon: "bi-grid" },
   { to: "/projects", label: "Projects", icon: "bi-folder" },
   { to: "/teams", label: "Teams", icon: "bi-people" },
   { to: "/reports", label: "Reports", icon: "bi-bar-chart" },
+  { to: "/settings", label: "Setting", icon: "bi-gear" },
 ];
 
 const SidebarContent = ({ onNavigate }) => {

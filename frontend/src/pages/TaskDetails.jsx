@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axiosInstance from "../api/axiosInstance";
 import { useApp } from "../context/AppContext";
-import { getStatusBadgeClass } from "../utils/statusBadge";
+import { getPriorityBadgeClass, getStatusBadgeClass } from "../utils/statusBadge";
 import { formatDueDate, getDueDate, toInputDateValue } from "../utils/formatDate";
 
 const TaskDetails = () => {
@@ -18,6 +18,7 @@ const TaskDetails = () => {
   const [editName, setEditName] = useState("");
   const [editDueDate, setEditDueDate] = useState("");
   const [editTime, setEditTime] = useState(1);
+  const [editPriority, setEditPriority] = useState("Medium");
   const [editStatus, setEditStatus] = useState("To Do");
 
   useEffect(() => {
@@ -28,6 +29,7 @@ const TaskDetails = () => {
         setEditName(res.data.name);
         setEditDueDate(toInputDateValue(getDueDate(res.data)));
         setEditTime(res.data.timeToComplete);
+        setEditPriority(res.data.priority || "Medium");
         setEditStatus(res.data.status);
       } catch (err) {
         setError(err.response?.data?.message || "Failed to load task details.");
@@ -56,6 +58,7 @@ const TaskDetails = () => {
         name: editName,
         dueDate: editDueDate || undefined,
         timeToComplete: Number(editTime),
+        priority: editPriority,
         status: editStatus,
       });
       setTask(updated);
@@ -98,8 +101,12 @@ const TaskDetails = () => {
   return (
     <div style={{ maxWidth: "760px" }}>
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <Link to="/tasks" className="btn btn-outline-secondary btn-sm">
-          <i className="bi bi-arrow-left me-1"></i> Back to Tasks
+        <Link
+          to={task.project?._id ? `/projects/${task.project._id}` : "/tasks"}
+          className="btn btn-outline-secondary btn-sm"
+        >
+          <i className="bi bi-arrow-left me-1"></i>{" "}
+          {task.project?._id ? `Back to ${task.project.name}` : "Back to Dashboard"}
         </Link>
         <div className="d-flex gap-2">
           <button
@@ -135,7 +142,7 @@ const TaskDetails = () => {
                 />
               </div>
               <div className="row g-3 mb-3">
-                <div className="col-md-4">
+                <div className="col-md-3">
                   <label className="form-label fw-medium">Due On</label>
                   <input
                     type="date"
@@ -144,8 +151,8 @@ const TaskDetails = () => {
                     onChange={(e) => setEditDueDate(e.target.value)}
                   />
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label fw-medium">Time to Complete (days)</label>
+                <div className="col-md-3">
+                  <label className="form-label fw-medium">Time (days)</label>
                   <input
                     type="number"
                     className="form-control"
@@ -155,7 +162,19 @@ const TaskDetails = () => {
                     required
                   />
                 </div>
-                <div className="col-md-4">
+                <div className="col-md-3">
+                  <label className="form-label fw-medium">Priority</label>
+                  <select
+                    className="form-select"
+                    value={editPriority}
+                    onChange={(e) => setEditPriority(e.target.value)}
+                  >
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                  </select>
+                </div>
+                <div className="col-md-3">
                   <label className="form-label fw-medium">Status</label>
                   <select
                     className="form-select"
@@ -198,12 +217,27 @@ const TaskDetails = () => {
                   </div>
                 </div>
                 <div className="col-sm-6">
-                  <div className="text-muted small">Due On</div>
+                  <div className="text-muted small">Due Date</div>
                   <div className="fw-medium">{formatDueDate(task)}</div>
                 </div>
                 <div className="col-sm-6">
-                  <div className="text-muted small">Time to Complete</div>
-                  <div className="fw-medium">{task.timeToComplete} days</div>
+                  <div className="text-muted small">Time Remaining</div>
+                  <div className="fw-medium">
+                    {task.status === "Completed" ? "0 days" : `${task.timeToComplete} days`}
+                  </div>
+                </div>
+                <div className="col-sm-6">
+                  <div className="text-muted small">Priority</div>
+                  <div>
+                    <span
+                      className={`badge rounded-pill ${getPriorityBadgeClass(
+                        task.priority || "Medium"
+                      )}`}
+                    >
+                      <i className="bi bi-flag me-1"></i>
+                      {task.priority || "Medium"}
+                    </span>
+                  </div>
                 </div>
                 <div className="col-12">
                   <div className="text-muted small mb-1">Tags</div>
@@ -221,24 +255,36 @@ const TaskDetails = () => {
                 </div>
               </div>
 
-              <div className="border-top pt-3">
-                <label className="form-label small fw-medium text-muted">
-                  Update Status
-                </label>
-                <div className="d-flex flex-wrap gap-2">
-                  {["To Do", "In Progress", "Completed", "Blocked"].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      className={`btn btn-sm ${
-                        task.status === st ? "btn-primary" : "btn-outline-secondary"
-                      }`}
-                      onClick={() => handleStatusChange(st)}
-                    >
-                      {st}
-                    </button>
-                  ))}
+              <div className="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <label className="form-label small fw-medium text-muted d-block">
+                    Update Status
+                  </label>
+                  <div className="d-flex flex-wrap gap-2">
+                    {["To Do", "In Progress", "Completed", "Blocked"].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        className={`btn btn-sm ${
+                          task.status === st ? "btn-primary" : "btn-outline-secondary"
+                        }`}
+                        onClick={() => handleStatusChange(st)}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
+                {task.status !== "Completed" && (
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm px-3"
+                    onClick={() => handleStatusChange("Completed")}
+                  >
+                    <i className="bi bi-check-circle me-1"></i> Mark as Complete
+                  </button>
+                )}
               </div>
             </>
           )}

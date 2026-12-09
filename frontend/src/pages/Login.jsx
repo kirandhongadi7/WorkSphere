@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,10 +31,11 @@ const Login = () => {
     <div className="min-vh-100 d-flex align-items-center justify-content-center bg-light p-3">
       <div className="card shadow-sm border-0 w-100" style={{ maxWidth: "420px" }}>
         <div className="card-body p-4">
-          <div className="text-center mb-4">
+            <div className="text-center mb-4">
             <img src="/favicon.svg" alt="WorkSphere logo" width="40" height="40" />
-            <h3 className="fw-bold mt-2 mb-1">WorkSphere</h3>
-            <p className="text-muted small mb-0">Sign in to your workspace</p>
+            <h5 className="fw-bold text-primary mt-2 mb-1">WorkSphere</h5>
+            <h4 className="fw-bold mb-1">Log in to your account</h4>
+            <p className="text-muted small mb-0">Please enter your details.</p>
           </div>
 
           {error && (
@@ -62,15 +64,25 @@ const Login = () => {
               <label htmlFor="loginPassword" className="form-label fw-medium">
                 Password
               </label>
-              <input
-                id="loginPassword"
-                type="password"
-                className="form-control"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div className="input-group">
+                <input
+                  id="loginPassword"
+                  type={showPassword ? "text" : "password"}
+                  className="form-control"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label="Toggle password visibility"
+                >
+                  <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                </button>
+              </div>
             </div>
 
             <button

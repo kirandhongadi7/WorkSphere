@@ -1,274 +1,208 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { getStatusBadgeClass } from "../utils/statusBadge";
-import { formatDueDate, getDueDate } from "../utils/formatDate";
 
 const ProjectView = () => {
-  const { projects, tasks, tags, users, fetchTasks, createProject } = useApp();
+  const { projects, tasks, fetchTasks, createProject } = useApp();
 
+  const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
-
-  const [filterTag, setFilterTag] = useState("");
-  const [filterOwner, setFilterOwner] = useState("");
-  const [sortBy, setSortBy] = useState("newest");
+  const [submitting, setSubmitting] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("");
 
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
 
+  const getProjectStatus = (projectId) => {
+    const projTasks = tasks.filter((t) => t.project?._id === projectId);
+    if (projTasks.length === 0) return "To Do";
+    if (projTasks.every((t) => t.status === "Completed")) return "Completed";
+    return "In Progress";
+  };
+
   const handleCreateProject = async (e) => {
     e.preventDefault();
     setError("");
+    setSubmitting(true);
     try {
       await createProject({ name, description });
       setName("");
       setDescription("");
+      setShowModal(false);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to create project.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const filteredTasks = useMemo(() => {
-    const filtered = tasks.filter((task) => {
-      const matchesTag = !filterTag || task.tags?.includes(filterTag);
-      const matchesOwner =
-        !filterOwner || task.owners?.some((o) => o.name === filterOwner);
-      return matchesTag && matchesOwner;
-    });
-
-    if (sortBy === "oldest") {
-      return [...filtered].sort(
-        (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
-      );
-    }
-    if (sortBy === "dueAsc") {
-      return [...filtered].sort((a, b) => {
-        const da = getDueDate(a)?.getTime() || 0;
-        const db = getDueDate(b)?.getTime() || 0;
-        return da - db;
-      });
-    }
-    return [...filtered].sort(
-      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-    );
-  }, [tasks, filterTag, filterOwner, sortBy]);
+  const visibleProjects = projects.filter((p) => {
+    if (!statusFilter) return true;
+    return getProjectStatus(p._id) === statusFilter;
+  });
 
   return (
     <div>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div>
-          <h4 className="fw-bold mb-1">Projects</h4>
-          <p className="text-muted small mb-0">
-            View tasks grouped by project and create new projects
-          </p>
+        <div className="d-flex align-items-center gap-3">
+          <div>
+            <h4 className="fw-bold mb-1">Projects</h4>
+            <p className="text-muted small mb-0">
+              Select a project to view and manage its tasks
+            </p>
+          </div>
+          <select
+            className="form-select form-select-sm bg-white"
+            style={{ width: "auto" }}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter projects"
+          >
+            <option value="">All Statuses</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="To Do">To Do</option>
+          </select>
         </div>
+
+        <button
+          type="button"
+          className="btn btn-primary btn-sm px-3 py-2"
+          onClick={() => {
+            setError("");
+            setShowModal(true);
+          }}
+        >
+          <i className="bi bi-plus-lg me-1"></i> New Project
+        </button>
       </div>
 
-      {/* Create Project & Filters Row */}
-      <div className="row g-3 mb-4">
-        <div className="col-lg-6">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <h6 className="fw-bold mb-3">Add New Project</h6>
-              {error && (
-                <div className="alert alert-danger py-2 small">{error}</div>
-              )}
-              <form onSubmit={handleCreateProject} className="row g-2">
-                <div className="col-sm-5">
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    placeholder="Project name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="col-sm-5">
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    placeholder="Description (optional)"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                  />
-                </div>
-                <div className="col-sm-2">
-                  <button type="submit" className="btn btn-primary btn-sm w-100">
-                    Add
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-lg-6">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <h6 className="fw-bold mb-3">Filter & Sort Tasks in Projects</h6>
-              <div className="row g-2">
-                <div className="col-sm-4">
-                  <select
-                    className="form-select form-select-sm"
-                    value={filterTag}
-                    onChange={(e) => setFilterTag(e.target.value)}
-                  >
-                    <option value="">All Tags</option>
-                    {tags.map((tg) => (
-                      <option key={tg._id} value={tg.name}>
-                        {tg.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-sm-4">
-                  <select
-                    className="form-select form-select-sm"
-                    value={filterOwner}
-                    onChange={(e) => setFilterOwner(e.target.value)}
-                  >
-                    <option value="">All Owners</option>
-                    {users.map((u) => (
-                      <option key={u._id} value={u.name}>
-                        {u.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="col-sm-4">
-                  <select
-                    className="form-select form-select-sm"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                  >
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="dueAsc">Due On (Earliest)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Grouped by Project */}
-      {projects.length === 0 ? (
+      {visibleProjects.length === 0 ? (
         <div className="card border-0 shadow-sm">
           <div className="card-body text-center py-5 text-muted">
-            No projects yet. Create a project above to get started.
+            <i className="bi bi-folder fs-1 d-block mb-2"></i>
+            <p className="mb-0">No projects found. Click &quot;+ New Project&quot; to create one.</p>
           </div>
         </div>
       ) : (
-        <div className="row g-3">
-          {projects.map((proj) => {
-            const projectTasks = filteredTasks.filter(
-              (t) => t.project?._id === proj._id
-            );
+        <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+          {visibleProjects.map((proj) => {
+            const projStatus = getProjectStatus(proj._id);
+            const taskCount = tasks.filter((t) => t.project?._id === proj._id).length;
 
             return (
-              <div className="col-12" key={proj._id}>
-                <div className="card border-0 shadow-sm">
-                  <div className="card-header bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-                    <div>
-                      <h5 className="fw-bold mb-0">{proj.name}</h5>
-                      {proj.description && (
-                        <small className="text-muted">{proj.description}</small>
-                      )}
-                    </div>
-                    <div className="d-flex align-items-center gap-2">
-                      <span className="badge bg-light text-dark border">
-                        {projectTasks.length} tasks
-                      </span>
-                      <Link
-                        to={`/tasks/new?project=${proj._id}`}
-                        className="btn btn-primary btn-sm"
-                      >
-                        <i className="bi bi-plus-lg me-1"></i> New Task
-                      </Link>
-                    </div>
-                  </div>
-                  <div className="card-body p-0">
-                    {projectTasks.length === 0 ? (
-                      <p className="text-muted small p-3 mb-0">
-                        No matching tasks in this project.
-                      </p>
-                    ) : (
-                      <div className="table-responsive">
-                        <table className="table table-hover align-middle mb-0">
-                          <thead className="table-light">
-                            <tr>
-                              <th>TASKS</th>
-                              <th>OWNER</th>
-                              <th>TEAM</th>
-                              <th>TAGS</th>
-                              <th>DUE ON</th>
-                              <th>STATUS</th>
-                              <th></th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {projectTasks.map((t) => (
-                              <tr key={t._id}>
-                                <td>
-                                  <Link
-                                    to={`/tasks/${t._id}`}
-                                    className="fw-semibold text-decoration-none text-dark"
-                                  >
-                                    {t.name}
-                                  </Link>
-                                </td>
-                                <td>
-                                  {t.owners?.map((o) => o.name).join(", ") || "-"}
-                                </td>
-                                <td>{t.team?.name || "-"}</td>
-                                <td>
-                                  <div className="d-flex flex-wrap gap-1">
-                                    {t.tags?.map((tg) => (
-                                      <span
-                                        key={tg}
-                                        className="badge bg-light text-dark border"
-                                      >
-                                        {tg}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </td>
-                                <td className="fw-medium text-nowrap">
-                                  {formatDueDate(t)}
-                                </td>
-                                <td>
-                                  <span
-                                    className={`badge ${getStatusBadgeClass(t.status)}`}
-                                  >
-                                    {t.status}
-                                  </span>
-                                </td>
-                                <td className="text-end">
-                                  <Link
-                                    to={`/tasks/${t._id}`}
-                                    className="text-secondary text-decoration-none"
-                                    title="View task details"
-                                  >
-                                    <i className="bi bi-arrow-right"></i>
-                                  </Link>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+              <div className="col" key={proj._id}>
+                <Link
+                  to={`/projects/${proj._id}`}
+                  className="text-decoration-none"
+                >
+                  <div className="card border-0 shadow-sm h-100">
+                    <div className="card-body p-3 d-flex flex-column justify-content-between">
+                      <div>
+                        <div className="d-flex justify-content-between align-items-center mb-2">
+                          <span
+                            className={`badge rounded-pill ${getStatusBadgeClass(
+                              projStatus
+                            )}`}
+                          >
+                            {projStatus}
+                          </span>
+                          <span className="small text-muted">
+                            {taskCount} {taskCount === 1 ? "task" : "tasks"}
+                          </span>
+                        </div>
+                        <h6 className="fw-bold text-dark mb-1">{proj.name}</h6>
+                        <p
+                          className="text-muted small mb-0"
+                          style={{
+                            display: "-webkit-box",
+                            WebkitLineClamp: 3,
+                            WebkitBoxOrient: "vertical",
+                            overflow: "hidden",
+                          }}
+                        >
+                          {proj.description || "No description provided."}
+                        </p>
                       </div>
-                    )}
+                    </div>
                   </div>
-                </div>
+                </Link>
               </div>
             );
           })}
         </div>
+      )}
+
+      {/* Create New Project Modal */}
+      {showModal && (
+        <>
+          <div className="modal fade show d-block" tabIndex="-1" role="dialog">
+            <div className="modal-dialog modal-dialog-centered" role="document">
+              <div className="modal-content border-0 shadow">
+                <div className="modal-header">
+                  <h5 className="modal-title fw-bold">Create New Project</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    aria-label="Close"
+                    onClick={() => setShowModal(false)}
+                  ></button>
+                </div>
+                <form onSubmit={handleCreateProject}>
+                  <div className="modal-body">
+                    {error && (
+                      <div className="alert alert-danger py-2 small">{error}</div>
+                    )}
+                    <div className="mb-3">
+                      <label className="form-label fw-medium">Project Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Enter Project Name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="mb-0">
+                      <label className="form-label fw-medium">
+                        Project Description
+                      </label>
+                      <textarea
+                        className="form-control"
+                        rows="3"
+                        placeholder="Enter Project Description"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                      ></textarea>
+                    </div>
+                  </div>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setShowModal(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-sm"
+                      disabled={submitting}
+                    >
+                      {submitting ? "Creating..." : "Create"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div className="modal-backdrop fade show"></div>
+        </>
       )}
     </div>
   );

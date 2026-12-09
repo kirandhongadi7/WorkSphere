@@ -91,6 +91,12 @@ export const AppProvider = ({ children }) => {
     return res.data;
   };
 
+  const addTeamMember = async (teamId, userId) => {
+    const res = await axiosInstance.post(`/teams/${teamId}/members`, { userId });
+    setTeams((prev) => prev.map((t) => (t._id === teamId ? res.data : t)));
+    return res.data;
+  };
+
   const createTag = async (tagData) => {
     const res = await axiosInstance.post("/tags", tagData);
     setTags((prev) => [...prev, res.data]);
@@ -113,6 +119,7 @@ export const AppProvider = ({ children }) => {
         deleteTask,
         createProject,
         createTeam,
+        addTeamMember,
         createTag,
       }}
     >

@@ -15,6 +15,7 @@ const TaskForm = () => {
   const [selectedTags, setSelectedTags] = useState([]);
   const [dueDate, setDueDate] = useState("");
   const [timeToComplete, setTimeToComplete] = useState(1);
+  const [priority, setPriority] = useState("Medium");
   const [status, setStatus] = useState("To Do");
 
   useEffect(() => {
@@ -83,6 +84,7 @@ const TaskForm = () => {
         tags: selectedTags,
         dueDate: dueDate || undefined,
         timeToComplete: Number(timeToComplete),
+        priority,
         status,
       });
       navigate("/tasks");
@@ -265,18 +267,33 @@ const TaskForm = () => {
               </div>
             </div>
 
-            <div className="mb-4">
-              <label className="form-label fw-medium">Status</label>
-              <select
-                className="form-select"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                <option value="To Do">To Do</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-                <option value="Blocked">Blocked</option>
-              </select>
+            <div className="row g-3 mb-4">
+              <div className="col-md-6">
+                <label className="form-label fw-medium">Priority</label>
+                <select
+                  className="form-select"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                >
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+
+              <div className="col-md-6">
+                <label className="form-label fw-medium">Status</label>
+                <select
+                  className="form-select"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                >
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Blocked">Blocked</option>
+                </select>
+              </div>
             </div>
 
             <button
