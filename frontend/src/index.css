@@ -1,0 +1,26 @@
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.sidebar-desktop {
+  width: 250px;
+  min-width: 250px;
+  min-height: 100vh;
+}
+
+.nav-pills .nav-link {
+  color: #495057;
+  font-weight: 500;
+}
+
+.nav-pills .nav-link:hover {
+  background-color: #f1f3f5;
+  color: #212529;
+}
+
+.nav-pills .nav-link.active {
+  background-color: #0d6efd;
+  color: #ffffff;
+}

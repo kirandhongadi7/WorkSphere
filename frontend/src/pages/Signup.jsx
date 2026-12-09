@@ -1,0 +1,120 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+const Signup = () => {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const { signup } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setSubmitting(true);
+
+    try {
+      await signup(name, email, password);
+      setSuccess("Account created successfully! Redirecting to login...");
+      setTimeout(() => navigate("/login"), 1200);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to create account.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-vh-100 d-flex align-items-center justify-content-center bg-light p-3">
+      <div className="card shadow-sm border-0 w-100" style={{ maxWidth: "420px" }}>
+        <div className="card-body p-4">
+          <div className="text-center mb-4">
+            <i className="bi bi-kanban-fill text-primary fs-2"></i>
+            <h3 className="fw-bold mt-2 mb-1">Create Account</h3>
+            <p className="text-muted small mb-0">Join Workasana</p>
+          </div>
+
+          {error && (
+            <div className="alert alert-danger py-2 small" role="alert">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="alert alert-success py-2 small" role="alert">
+              {success}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <div className="mb-3">
+              <label htmlFor="signupName" className="form-label fw-medium">
+                Name
+              </label>
+              <input
+                id="signupName"
+                type="text"
+                className="form-control"
+                placeholder="John Doe"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="signupEmail" className="form-label fw-medium">
+                Email
+              </label>
+              <input
+                id="signupEmail"
+                type="email"
+                className="form-control"
+                placeholder="john@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="signupPassword" className="form-label fw-medium">
+                Password
+              </label>
+              <input
+                id="signupPassword"
+                type="password"
+                className="form-control"
+                placeholder="Create a password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary w-100"
+              disabled={submitting}
+            >
+              {submitting ? "Creating account..." : "Sign Up"}
+            </button>
+          </form>
+
+          <p className="text-center text-muted small mt-3 mb-0">
+            Already have an account? <Link to="/login">Login</Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Signup;
