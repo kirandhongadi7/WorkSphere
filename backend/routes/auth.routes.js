@@ -5,6 +5,7 @@ const User = require("../modules/user.module");
 const verifyToken = require("../middleware/auth.middleware");
 
 const router = express.Router();
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
 
 // POST /auth/signup
 router.post("/signup", async (req, res) => {
@@ -15,15 +16,22 @@ router.post("/signup", async (req, res) => {
       return res.status(400).json({ message: "Name, email, and password are required." });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      return res.status(400).json({
+        message: "Please enter a valid email address (e.g., name@example.com).",
+      });
+    }
+
+    const existingUser = await User.findOne({ email: trimmedEmail });
     if (existingUser) {
       return res.status(400).json({ message: "Email is already registered." });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = new User({
-      name,
-      email: email.toLowerCase(),
+      name: name.trim(),
+      email: trimmedEmail,
       password: hashedPassword,
     });
 
@@ -51,7 +59,14 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ message: "Email and password are required." });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      return res.status(400).json({
+        message: "Please enter a valid email address (e.g., name@example.com).",
+      });
+    }
+
+    const user = await User.findOne({ email: trimmedEmail });
     if (!user) {
       return res.status(401).json({ message: "Invalid email or password." });
     }

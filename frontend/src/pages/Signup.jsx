@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isValidEmail } from "../utils/validation";
 
 const Signup = () => {
   const [name, setName] = useState("");
@@ -18,10 +19,16 @@ const Signup = () => {
     e.preventDefault();
     setError("");
     setSuccess("");
+
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email address (e.g., name@example.com).");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      await signup(name, email, password);
+      await signup(name.trim(), email.trim(), password);
       setSuccess("Account created successfully! Redirecting to login...");
       setTimeout(() => navigate("/login"), 1200);
     } catch (err) {

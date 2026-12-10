@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isValidEmail } from "../utils/validation";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -15,10 +16,16 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email address (e.g., name@example.com).");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       navigate("/tasks");
     } catch (err) {
       setError(err.response?.data?.message || "Invalid email or password.");

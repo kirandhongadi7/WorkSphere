@@ -20,10 +20,6 @@ const SidebarContent = ({ onNavigate }) => {
 
   return (
     <div className="d-flex flex-column h-100">
-      <div className="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom">
-        <img src="/favicon.svg" alt="WorkSphere logo" width="28" height="28" />
-        <span className="fs-5 fw-bold text-dark">WorkSphere</span>
-      </div>
 
       <ul className="nav nav-pills flex-column gap-1 mb-auto">
         {navItems.map((item) => (
