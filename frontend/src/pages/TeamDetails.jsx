@@ -153,7 +153,7 @@ const TeamDetails = () => {
 
         <button
           type="button"
-          className="btn btn-primary btn-sm px-3 py-2"
+          className="btn btn-primary btn-sm text-nowrap px-3"
           onClick={() => {
             setModalError("");
             setSelectedUserId(availableUsers[0]?._id || "");

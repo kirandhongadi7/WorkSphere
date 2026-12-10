@@ -65,7 +65,7 @@ const TeamView = () => {
   return (
     <div>
       {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
           <h4 className="fw-bold mb-1">Teams</h4>
           <p className="text-muted small mb-0">
@@ -74,7 +74,7 @@ const TeamView = () => {
         </div>
         <button
           type="button"
-          className="btn btn-primary btn-sm px-3 py-2"
+          className="btn btn-primary btn-sm text-nowrap flex-shrink-0 px-3"
           onClick={() => {
             setError("");
             setShowModal(true);
