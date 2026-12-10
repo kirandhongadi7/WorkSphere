@@ -23,7 +23,7 @@ const Layout = ({ children }) => {
           </button>
         </header>
 
-        <main className="flex-grow-1 p-3 p-md-4">{children}</main>
+        <main className="flex-grow-1 p-3 p-md-4 min-w-0">{children}</main>
       </div>
     </div>
   );
