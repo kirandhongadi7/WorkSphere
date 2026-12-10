@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { getPriorityBadgeClass, getStatusBadgeClass } from "../utils/statusBadge";
-import { formatDueDate } from "../utils/formatDate";
+import { formatDueDate, getDueDate } from "../utils/formatDate";
 import AvatarGroup from "../components/AvatarGroup";
 import CreateTaskModal from "../components/CreateTaskModal";
 
@@ -47,10 +47,16 @@ const ProjectDetails = () => {
           (PRIORITY_ORDER[a.priority || "Medium"] || 2)
         );
       }
+      const dueA = getDueDate(a)?.getTime() || 0;
+      const dueB = getDueDate(b)?.getTime() || 0;
       if (sortBy === "oldest") {
-        return new Date(a.createdAt) - new Date(b.createdAt);
+        return dueA !== dueB
+          ? dueA - dueB
+          : new Date(a.createdAt) - new Date(b.createdAt);
       }
-      return new Date(b.createdAt) - new Date(a.createdAt);
+      return dueB !== dueA
+        ? dueB - dueA
+        : new Date(b.createdAt) - new Date(a.createdAt);
     });
   }, [tasks, id, filterOwner, filterTag, filterStatus, sortBy]);
 
