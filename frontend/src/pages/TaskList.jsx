@@ -20,10 +20,11 @@ const TaskList = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
-  const [projectStatusFilter, setProjectStatusFilter] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [showFilters, setShowFilters] = useState(false);
   const [showTaskModal, setShowTaskModal] = useState(false);
+
+  const projectStatusFilter = searchParams.get("projectStatus") || "";
 
   // New Project modal state
   const [showProjectModal, setShowProjectModal] = useState(false);
@@ -162,7 +163,7 @@ const TaskList = () => {
               className="form-select form-select-sm bg-white"
               style={{ width: "auto" }}
               value={projectStatusFilter}
-              onChange={(e) => setProjectStatusFilter(e.target.value)}
+              onChange={(e) => updateFilter("projectStatus", e.target.value)}
               aria-label="Filter projects by status"
             >
               <option value="">Filter</option>

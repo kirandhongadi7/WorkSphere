@@ -5,7 +5,7 @@ const User = require("../modules/user.module");
 const verifyToken = require("../middleware/auth.middleware");
 
 const router = express.Router();
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.com$/i;
 
 // POST /auth/signup
 router.post("/signup", async (req, res) => {
@@ -19,7 +19,7 @@ router.post("/signup", async (req, res) => {
     const trimmedEmail = email.trim().toLowerCase();
     if (!EMAIL_REGEX.test(trimmedEmail)) {
       return res.status(400).json({
-        message: "Please enter a valid email address (e.g., name@example.com).",
+        message: "Please enter a valid .com email address (e.g., name@example.com).",
       });
     }
 
@@ -62,7 +62,7 @@ router.post("/login", async (req, res) => {
     const trimmedEmail = email.trim().toLowerCase();
     if (!EMAIL_REGEX.test(trimmedEmail)) {
       return res.status(400).json({
-        message: "Please enter a valid email address (e.g., name@example.com).",
+        message: "Please enter a valid .com email address (e.g., name@example.com).",
       });
     }
 

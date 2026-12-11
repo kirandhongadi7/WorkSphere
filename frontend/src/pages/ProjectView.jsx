@@ -1,17 +1,29 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { getStatusBadgeClass } from "../utils/statusBadge";
 
 const ProjectView = () => {
   const { projects, tasks, fetchTasks, createProject } = useApp();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [statusFilter, setStatusFilter] = useState("");
+
+  const statusFilter = searchParams.get("status") || "";
+
+  const updateStatusFilter = (value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set("status", value);
+    } else {
+      next.delete("status");
+    }
+    setSearchParams(next);
+  };
 
   useEffect(() => {
     fetchTasks();
@@ -59,7 +71,7 @@ const ProjectView = () => {
             className="form-select form-select-sm bg-white"
             style={{ width: "auto" }}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => updateStatusFilter(e.target.value)}
             aria-label="Filter projects"
           >
             <option value="">All Statuses</option>

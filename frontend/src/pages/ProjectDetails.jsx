@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { getPriorityBadgeClass, getStatusBadgeClass } from "../utils/statusBadge";
 import { formatDueDate, getDueDate } from "../utils/formatDate";
@@ -11,16 +11,40 @@ const PRIORITY_ORDER = { Low: 1, Medium: 2, High: 3 };
 const ProjectDetails = () => {
   const { id } = useParams();
   const { projects, tasks, tags, users, fetchTasks } = useApp();
-
-  const [sortBy, setSortBy] = useState("newest");
-  const [filterOwner, setFilterOwner] = useState("");
-  const [filterTag, setFilterTag] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showTaskModal, setShowTaskModal] = useState(false);
 
+  const sortBy = searchParams.get("sort") || "newest";
+  const filterOwner = searchParams.get("owner") || "";
+  const filterTag = searchParams.get("tags") || "";
+  const filterStatus = searchParams.get("status") || "";
+
+  const updateParam = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
+    setSearchParams(next);
+  };
+
+  const clearFilters = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("owner");
+    next.delete("tags");
+    next.delete("status");
+    setSearchParams(next);
+  };
+
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    fetchTasks({
+      project: id,
+      owner: filterOwner,
+      tags: filterTag,
+      status: filterStatus,
+    });
+  }, [id, filterOwner, filterTag, filterStatus, fetchTasks]);
 
   const project = projects.find((p) => p._id === id);
 
@@ -117,19 +141,19 @@ const ProjectDetails = () => {
                   className={`btn btn-sm rounded-pill ${
                     sortBy === opt.key ? "btn-dark" : "btn-outline-secondary"
                   }`}
-                  onClick={() => setSortBy(opt.key)}
+                  onClick={() => updateParam("sort", opt.key === "newest" ? "" : opt.key)}
                 >
                   {opt.label}
                 </button>
               ))}
             </div>
 
-            <div className="row g-2">
+            <div className="row g-2 align-items-center">
               <div className="col-12 col-sm-4 col-lg-auto">
                 <select
                   className="form-select form-select-sm bg-white"
                   value={filterOwner}
-                  onChange={(e) => setFilterOwner(e.target.value)}
+                  onChange={(e) => updateParam("owner", e.target.value)}
                   aria-label="Filter by owner"
                 >
                   <option value="">All Owners</option>
@@ -145,7 +169,7 @@ const ProjectDetails = () => {
                 <select
                   className="form-select form-select-sm bg-white"
                   value={filterTag}
-                  onChange={(e) => setFilterTag(e.target.value)}
+                  onChange={(e) => updateParam("tags", e.target.value)}
                   aria-label="Filter by tag"
                 >
                   <option value="">All Tags</option>
@@ -161,7 +185,7 @@ const ProjectDetails = () => {
                 <select
                   className="form-select form-select-sm bg-white"
                   value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
+                  onChange={(e) => updateParam("status", e.target.value)}
                   aria-label="Filter by status"
                 >
                   <option value="">All Statuses</option>
@@ -171,6 +195,18 @@ const ProjectDetails = () => {
                   <option value="Blocked">Blocked</option>
                 </select>
               </div>
+
+              {(filterOwner || filterTag || filterStatus) && (
+                <div className="col-12 col-lg-auto">
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger btn-sm"
+                    onClick={clearFilters}
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

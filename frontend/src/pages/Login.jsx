@@ -18,7 +18,7 @@ const Login = () => {
     setError("");
 
     if (!isValidEmail(email)) {
-      setError("Please enter a valid email address (e.g., name@example.com).");
+      setError("Please enter a valid .com email address (e.g., name@example.com).");
       return;
     }
 
